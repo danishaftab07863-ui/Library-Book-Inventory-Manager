@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Library Inventory{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="app-shell">
+        <aside class="sidebar">
+            <a class="brand" href="{{ url_for('index') }}">
+                <span class="brand-mark" aria-hidden="true">LI</span>
+                <span>
+                    <strong>Library</strong>
+                    <small>Inventory</small>
+                </span>
+            </a>
+            <nav class="side-nav" aria-label="Main navigation">
+                <a class="{% if request.endpoint == 'index' %}active{% endif %}" href="{{ url_for('index') }}">
+                    <span aria-hidden="true">⌂</span>
+                    Dashboard
+                </a>
+                <a class="{% if request.endpoint == 'history' %}active{% endif %}" href="{{ url_for('history') }}">
+                    <span aria-hidden="true">↻</span>
+                    Issue History
+                </a>
+            </nav>
+            <div class="sidebar-footer">
+                <span class="status-dot"></span>
+                System online
+            </div>
+        </aside>
+
+        <div class="workspace">
+            <header class="topbar">
+                <div>
+                    <p class="eyebrow">Library management</p>
+                    <h1>{% block page_title %}Dashboard{% endblock %}</h1>
+                </div>
+                <div class="topbar-actions">
+                    <button class="theme-toggle" type="button" id="theme-toggle" aria-label="Switch to dark mode" title="Toggle theme">
+                        <span class="theme-icon" aria-hidden="true">☾</span>
+                    </button>
+                    <div class="profile">
+                        <span class="avatar">LB</span>
+                        <div>
+                            <strong>Library Admin</strong>
+                            <small>Administrator</small>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <main>
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                    {% if messages %}
+                        {% for category, message in messages %}
+                            <div class="flash {{ category }}">{{ message }}</div>
+                        {% endfor %}
+                    {% endif %}
+                {% endwith %}
+                {% block content %}{% endblock %}
+            </main>
+        </div>
+    </div>
+    <script src="{{ url_for('static', filename='theme.js') }}" defer></script>
+    <script>
+        (() => {
+            const savedTheme = localStorage.getItem("library-theme");
+            const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+            document.documentElement.dataset.theme = savedTheme || (prefersDark ? "dark" : "light");
+        })();
+    </script>
+</body>
+</html>

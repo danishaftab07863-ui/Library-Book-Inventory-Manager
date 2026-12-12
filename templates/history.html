@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+
+{% block title %}Issue History{% endblock %}
+{% block page_title %}Issue History{% endblock %}
+
+{% block content %}
+<section class="panel">
+    <h2>Issue History</h2>
+    {% if records %}
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr><th>Book</th><th>Member</th><th>Issued</th><th>Due</th><th>Returned</th></tr>
+            </thead>
+            <tbody>
+                {% for record in records %}
+                <tr>
+                    <td>{{ record["book_id"] }} — {{ record["title"] }}</td>
+                    <td>{{ record["issued_to"] or "-" }}</td>
+                    <td>{{ record["issued_at"] }}</td>
+                    <td>{{ record["due_at"] or "-" }}</td>
+                    <td>{% if record["returned_at"] %}{{ record["returned_at"] }}{% else %}<span class="badge issued">Open</span>{% endif %}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+        <p class="empty">No issue history yet.</p>
+    {% endif %}
+</section>
+{% endblock %}

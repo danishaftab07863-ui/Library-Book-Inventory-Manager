@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% block page_title %}Dashboard{% endblock %}
+
+{% block content %}
+<section class="report-grid">
+    <article class="stat-card blue">
+        <div class="stat-icon" aria-hidden="true">▤</div>
+        <div><span>Total Books</span><strong>{{ report["total"] or 0 }}</strong></div>
+    </article>
+    <article class="stat-card amber">
+        <div class="stat-icon" aria-hidden="true">↗</div>
+        <div><span>Issued</span><strong>{{ report["issued"] or 0 }}</strong></div>
+    </article>
+    <article class="stat-card green">
+        <div class="stat-icon" aria-hidden="true">✓</div>
+        <div><span>Available</span><strong>{{ report["available"] or 0 }}</strong></div>
+    </article>
+</section>
+
+<section class="panel">
+    <div class="section-heading">
+        <div>
+            <p class="section-kicker">Inventory</p>
+            <h2>Add a new book</h2>
+        </div>
+    </div>
+    <form class="book-form" action="{{ url_for('add_book') }}" method="post">
+        <input name="book_id" placeholder="Book ID" required>
+        <input name="title" placeholder="Title" required>
+        <input name="author" placeholder="Author" required>
+        <button type="submit">Add Book</button>
+    </form>
+</section>
+
+<section class="panel">
+    <h2>Books</h2>
+    <form class="search-form" action="{{ url_for('index') }}" method="get">
+        <input name="q" value="{{ query }}" placeholder="Search ID, title, or author">
+        <select name="status">
+            <option value="all" {% if status == "all" %}selected{% endif %}>All</option>
+            <option value="available" {% if status == "available" %}selected{% endif %}>Available</option>
+            <option value="issued" {% if status == "issued" %}selected{% endif %}>Issued</option>
+        </select>
+        <button type="submit">Search</button>
+    </form>
+
+    {% if books %}
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr><th>ID</th><th>Title</th><th>Author</th><th>Status</th><th>Issue / Return</th></tr>
+            </thead>
+            <tbody>
+                {% for book in books %}
+                <tr>
+                    <td>{{ book["book_id"] }}</td>
+                    <td>{{ book["title"] }}</td>
+                    <td>{{ book["author"] }}</td>
+                    <td>
+                        {% if book["is_issued"] %}
+                            <span class="badge issued">Issued</span>
+                            <small>{{ book["issued_to"] }}{% if book["due_at"] %}<br>Due {{ book["due_at"] }}{% endif %}</small>
+                        {% else %}
+                            <span class="badge available">Available</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if book["is_issued"] %}
+                            <form action="{{ url_for('return_book', book_id=book['book_id']) }}" method="post">
+                                <button class="secondary" type="submit">Return</button>
+                            </form>
+                        {% else %}
+                            <form class="issue-form" action="{{ url_for('issue_book', book_id=book['book_id']) }}" method="post">
+                                <input name="issued_to" placeholder="Member name" required>
+                                <input name="due_at" type="date">
+                                <button type="submit">Issue</button>
+                            </form>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+        <p class="empty">No matching books found.</p>
+    {% endif %}
+</section>
+{% endblock %}
