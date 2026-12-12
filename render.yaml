@@ -2,6 +2,7 @@ services:
   - type: web
     name: library-book-inventory-manager
     runtime: python
+    plan: free
     buildCommand: pip install -r requirements.txt
     startCommand: gunicorn app:app
     envVars:
